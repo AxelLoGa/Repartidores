@@ -1,0 +1,7 @@
+{
+  "name": "cobranza",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
