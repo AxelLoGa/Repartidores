@@ -1,0 +1,40 @@
+<ion-header class="pm-header" translucent="true">
+  <ion-toolbar class="pm-toolbar">
+    <ion-title class="pm-title">{{ title }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="pm-close" (click)="dismiss()">Cerrar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar class="pm-searchbar">
+    <ion-searchbar [(ngModel)]="q" debounce="250" placeholder="Buscar..." class="pm-search">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="pm-content">
+  <div class="pm-card">
+    <ion-list lines="none" class="pm-list">
+
+      <ion-item button class="pm-row" *ngFor="let it of filteredItems(); trackBy: trackById" (click)="select(it)">
+
+        <ion-label class="pm-label">
+          <div class="pm-main">
+            <span class="pm-dot" *ngIf="needsEntrega(it)" title="Entrega pendiente"></span>
+            <span class="pm-main-text">{{ it[labelKey] }}</span>
+          </div>
+
+          <div class="pm-sub" *ngIf="subText(it)">{{ subText(it) }}</div>
+        </ion-label>
+
+        <ion-icon name="chevron-forward-outline" slot="end" class="pm-chevron"></ion-icon>
+      </ion-item>
+
+    </ion-list>
+
+    <div class="pm-empty" *ngIf="filteredItems().length === 0">
+      <div class="pm-empty-title">Sin resultados</div>
+      <div class="pm-empty-sub">Prueba con otro texto</div>
+    </div>
+  </div>
+</ion-content>

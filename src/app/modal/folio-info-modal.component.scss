@@ -1,0 +1,165 @@
+:host{
+  --brand-dark:#0f1c3f;
+  --brand-primary:#2e4a9e;
+  --brand-muted:#8aa0c7;
+
+  --radius-xl:20px;
+  --radius-lg:16px;
+  --radius-md:12px;
+
+  --shadow-1:0 10px 18px rgba(15,28,63,.10);
+  --shadow-2:0 6px 12px rgba(15,28,63,.07);
+
+  --glass-bg:rgba(255,255,255,.92);
+  --line:rgba(46,74,158,.12);
+}
+
+/* header glass */
+.fi-header .fi-toolbar{
+  --background: var(--glass-bg);
+  border-bottom: 1px solid rgba(46,74,158,.12);
+  backdrop-filter: blur(12px);
+}
+.fi-title{
+  font-weight: 900;
+  color: var(--brand-dark);
+}
+.fi-close{
+  --border-radius: 14px;
+  --background: rgba(46,74,158,.06);
+}
+.fi-close:hover{ --background: rgba(46,74,158,.10); }
+
+.fi-content{
+  --background: #eef3ff;
+}
+
+/* states */
+.fi-center{
+  display:grid;
+  place-items:center;
+  gap:8px;
+  padding: 24px 0;
+}
+.fi-muted{ color: rgba(15,28,63,.65); font-weight: 700; }
+
+.fi-error{
+  margin: 14px;
+  padding: 14px;
+  border-radius: var(--radius-xl);
+  background: rgba(255,255,255,.94);
+  border: 1px solid rgba(255,0,0,.15);
+  box-shadow: var(--shadow-2);
+}
+.fi-error-title{ font-weight: 900; color: #8a0b1a; }
+.fi-error-sub{ margin-top: 4px; opacity: .9; }
+
+/* top area */
+.fi-top{
+  margin: 14px;
+  border-radius: var(--radius-xl);
+  background: rgba(255,255,255,.94);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.fi-img{
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #fff;
+}
+.fi-img img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display:block;
+}
+
+.fi-totals{
+  display:flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.fi-chip{
+  border: 1px solid rgba(46,74,158,.10);
+  background: rgba(46,74,158,.06);
+}
+.fi-chip ion-icon{
+  margin-right: 6px;
+}
+
+/* list */
+.fi-list{
+  margin: 0 14px 14px;
+  background: transparent;
+}
+.fi-item{
+  --background: rgba(255,255,255,.94);
+  margin: 10px 0;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+}
+.fi-item h2{
+  margin: 0 0 6px 0;
+  font-weight: 900;
+  color: var(--brand-dark);
+}
+.fi-item p{
+  margin: 2px 0;
+  color: rgba(15,28,63,.85);
+}
+
+/* graduacion */
+.fi-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+.fi-col{
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(46,74,158,.10);
+  background: rgba(46,74,158,.05);
+}
+.fi-sub{
+  font-weight: 900;
+  color: var(--brand-dark);
+  margin-bottom: 6px;
+}
+.fi-line{
+  font-size: .92rem;
+  color: rgba(15,28,63,.85);
+  margin: 2px 0;
+}
+.fi-dip{
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(46,74,158,.10);
+  background: rgba(46,74,158,.05);
+  font-weight: 700;
+}
+
+/* lentes/materiales */
+.fi-lm{
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(46,74,158,.10);
+  background: rgba(255,255,255,.92);
+}
+.fi-lm-title{ font-weight: 800; color: rgba(15,28,63,.92); }
+.fi-lm-sub{ margin-top: 4px; color: rgba(15,28,63,.80); }
+
+/* observaciones */
+.fi-obs{
+  white-space: pre-wrap;
+}
+
+/* responsive */
+@media (max-width: 380px){
+  .fi-grid{ grid-template-columns: 1fr; }
+}

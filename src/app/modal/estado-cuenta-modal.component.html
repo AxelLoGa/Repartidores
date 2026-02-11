@@ -1,0 +1,84 @@
+<ion-header class="ec-header">
+  <ion-toolbar>
+    <ion-title class="ec-title">Estado de cuenta</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="ec-close" (click)="close()">Cerrar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ec-content">
+  <!-- Loading -->
+  <div class="ec-center" *ngIf="loading">
+    <ion-spinner></ion-spinner>
+    <div class="ec-muted">Cargando…</div>
+  </div>
+
+  <!-- Error -->
+  <div class="ec-error" *ngIf="!loading && error">
+    <div class="ec-error-title">Ups.</div>
+    <div class="ec-error-sub">{{ error }}</div>
+    <ion-button size="small" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <!-- Data -->
+  <ng-container *ngIf="!loading && data">
+    <div class="ec-card">
+      <div class="ec-card-top">
+        <div class="ec-client">
+          <div class="ec-client-name">{{ data.cliente || ('CTE ' + cte) }}</div>
+          <div class="ec-client-sub">Folios con saldo: <b>{{ data.folios.length }}</b></div>
+        </div>
+
+        <ion-chip class="ec-chip" color="danger">
+          <ion-label>Saldo: {{ money(data.saldoTotal) }}</ion-label>
+        </ion-chip>
+      </div>
+
+      <div class="ec-note">
+        Tip: toca un folio para revisar montos, o usa el botón de info para ver detalle.
+      </div>
+    </div>
+
+    <div class="ec-list-wrap">
+      <ion-list lines="none" class="ec-list">
+        <ion-item class="ec-row" button
+          *ngFor="let f of data.folios; trackBy: trackByFolio"
+          (click)="verInfoFolio(f.folio)">
+          <ion-label class="ec-label">
+            <div class="ec-row-top">
+              <div class="ec-folio">Folio #{{ f.folio }}</div>
+
+              <div class="ec-pendiente">
+                <span class="ec-pill">Pendiente</span>
+                <b>{{ money(f.pendiente) }}</b>
+              </div>
+            </div>
+
+            <div class="ec-row-mid">
+              <span>Total: <b>{{ money(f.total) }}</b></span>
+              <span class="ec-dot">•</span>
+              <span>Pagado: <b>{{ money(f.pagado) }}</b></span>
+            </div>
+
+            <div class="ec-row-bot">
+              <span *ngIf="f.fecha"><b>Orden:</b> {{ fmtFecha(f.fecha) }}</span>
+              <span class="ec-dot" *ngIf="f.fecha && getFechaSalida(f)">•</span>
+              <span *ngIf="getFechaSalida(f)"><b>Salida:</b> {{ fmtFecha(getFechaSalida(f)!) }}</span>
+            </div>
+          </ion-label>
+
+          <ion-button
+            slot="end"
+            fill="clear"
+            size="small"
+            class="ec-info-btn"
+            title="Ver info"
+            (click)="verInfoFolio(f.folio); $event.stopPropagation()">
+            <ion-icon name="information-circle-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </div>
+  </ng-container>
+</ion-content>

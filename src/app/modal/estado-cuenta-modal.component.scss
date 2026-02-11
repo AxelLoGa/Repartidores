@@ -1,0 +1,114 @@
+:host {
+  --ec-bg: #eef3ff;
+  --ec-card: #ffffff;
+  --ec-border: rgba(15, 28, 63, 0.10);
+  --ec-text: #0f1c3f;
+  --ec-muted: rgba(15, 28, 63, 0.62);
+  --ec-accent: #2e4a9e;
+}
+
+/* Header */
+.ec-header ion-toolbar {
+  --background: linear-gradient(135deg, #2e4a9e 0%, #163074 100%);
+  --color: #fff;
+}
+.ec-title { font-weight: 900; }
+.ec-close { --color: #fff; font-weight: 700; }
+
+/* Content */
+.ec-content { --background: var(--ec-bg); }
+
+.ec-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.ec-muted { margin-top: 10px; color: var(--ec-muted); font-size: 13px; }
+
+.ec-error {
+  margin: 12px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--ec-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(15, 28, 63, 0.12);
+}
+.ec-error-title { font-weight: 900; color: var(--ec-text); }
+.ec-error-sub { margin: 6px 0 10px; color: var(--ec-muted); font-size: 13px; }
+
+/* Summary card */
+.ec-card {
+  margin: 12px;
+  background: var(--ec-card);
+  border: 1px solid var(--ec-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(15, 28, 63, 0.12);
+  padding: 14px;
+}
+.ec-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ec-client-name { font-weight: 900; color: var(--ec-text); font-size: 16px; }
+.ec-client-sub { color: var(--ec-muted); font-size: 12px; margin-top: 2px; }
+.ec-chip { font-weight: 800; }
+.ec-note { margin-top: 10px; color: var(--ec-muted); font-size: 12px; }
+
+/* List */
+.ec-list-wrap {
+  margin: 12px;
+  background: var(--ec-card);
+  border: 1px solid var(--ec-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(15, 28, 63, 0.10);
+  overflow: hidden;
+}
+.ec-list { padding: 8px; }
+
+.ec-row {
+  margin: 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 28, 63, 0.08);
+  --background: #fff;
+}
+
+.ec-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.ec-folio { font-weight: 900; color: var(--ec-text); }
+
+.ec-pendiente {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ec-text);
+}
+.ec-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(176, 0, 32, 0.10);
+  color: #b00020;
+}
+
+.ec-row-mid {
+  margin-top: 6px;
+  color: var(--ec-muted);
+  font-size: 12px;
+}
+.ec-row-bot {
+  margin-top: 6px;
+  color: var(--ec-muted);
+  font-size: 12px;
+}
+.ec-dot { margin: 0 6px; opacity: .7; }
+
+.ec-info-btn ion-icon { font-size: 20px; }

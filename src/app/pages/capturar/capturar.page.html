@@ -1,0 +1,294 @@
+<ion-header translucent="true">
+  <ion-toolbar class="header-logo">
+    <img src="assets/login/logo-full.png" alt="Teknolens" slot="start" />
+
+
+    <ion-title class="hello">
+      Hola {{ nombre }} · {{ fraseActual }}
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="irLista()" title="Pagos de hoy">
+        <ion-icon name="receipt-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button color="medium" (click)="logout()" title="Cerrar sesión">
+        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-bg" [fullscreen]="true">
+  <div class="container ion-padding">
+
+    <!-- ===== Filtros (ruta/cliente) ===== -->
+    <div class="hero-title">Panel de reparto</div>
+    <section class="panel">
+      <!-- Ruta -->
+      <ion-item class="filter-item" lines="full" button detail (click)="openRutaPicker()">
+        <ion-label>
+          <div class="stacked-label">Ruta</div>
+          <div class="value">
+            {{ rutaSelObj?.NOMBRE || 'Selecciona ruta' }}
+            <span *ngIf="rutaSelObj?.NUM_CLIENTES">
+              ({{ rutaSelObj?.NUM_CLIENTES }} clientes)
+            </span>
+
+          </div>
+        </ion-label>
+      </ion-item>
+
+      <!-- Cliente -->
+      <ion-item class="filter-item" lines="full" button detail [disabled]="!rutaSel" (click)="openClientePicker()">
+        <ion-label>
+          <div class="stacked-label">Cliente</div>
+          <div class="value">
+            {{ clienteSelObj?.RAZON || 'Selecciona cliente' }}
+          </div>
+        </ion-label>
+      </ion-item>
+
+      <!-- Traer por salida (alert con lista de entregas) -->
+      <ion-button class="filter-item ion-margin-top" expand="block" color="tertiary"
+        [disabled]="!clienteSel || loadingPend" (click)="onTraerFoliosPorSalida()">
+        <ion-icon name="cube-outline"></ion-icon>
+        {{ loadingPend ? 'Cargando…' : 'Traer órdenes por entrega' }}
+      </ion-button>
+
+      <ion-button class="cta-light" expand="block" (click)="verEstadoCuenta()" [disabled]="!clienteSel"
+        [disabled]="!clienteSel">
+        <ion-icon name="document-text-outline"></ion-icon>
+        Estado de cuenta
+      </ion-button>
+
+      <p class="hint">
+        <b>Nota:</b> Órdenes no facturadas, con fecha de salida y con saldo pendiente.
+      </p>
+
+      <!-- Traer pendientes (paginado) -->
+      <ion-button expand="block" color="primary" class="ion-margin-top" [disabled]="!clienteSel || loadingPend"
+        (click)="abrirSeleccionPendientes(clienteSel!)">
+        <ion-icon name="cash-outline"></ion-icon>
+        {{ loadingPend ? 'Cargando…' : 'Traer órdenes con saldo' }}
+      </ion-button>
+
+      <!-- Búsqueda por folio específico -->
+      <ion-item class="filter-item search-folio" lines="none">
+        <ion-icon name="search-outline" slot="start"></ion-icon>
+        <ion-input placeholder="Buscar folio" inputmode="numeric" type="number" [(ngModel)]="folio"></ion-input>
+      </ion-item>
+
+      <div class="folio-actions ion-margin-top">
+        <ion-button expand="block" color="secondary" [disabled]="!folio || loading" (click)="buscarDocs()">
+          {{ loading ? 'Buscando…' : 'Buscar orden por folio' }}
+        </ion-button>
+      </div>
+
+
+
+      <div class="empty" *ngIf="!docs.length && !loading && clienteSel">
+        Usa “Órdenes por entrega”, “Órdenes con saldo” o “Buscar por folio”.
+      </div>
+    </section>
+
+    <!-- ===== Lista seleccionada ===== -->
+    <ion-list *ngIf="docs.length" class="docs-list">
+      <ion-item-sliding *ngFor="let d of docs; let i = index; trackBy: trackByFolio">
+        <ion-item class="doc-item">
+          <ion-label>
+            <div class="folio"><b>Folio:</b> {{ d.FOLIO }}</div>
+
+            <div class="paciente" *ngIf="d.PACIENTE">
+              Paciente: {{ d.PACIENTE }}
+            </div>
+
+            <div class="totales">
+              Pagado: ${{ d.PAGSIN | number:'1.2-2' }} •
+              Pendiente: ${{ d.NSALDO | number:'1.2-2' }}
+            </div>
+          </ion-label>
+
+          <ion-note class="pay-label">Cobro hoy</ion-note>
+          <ion-input class="pay-input" type="number" inputmode="decimal" [min]="0" [max]="d.NSALDO" [step]="0.01"
+            [value]="d._pago ?? 0" (ionInput)="setPago(i, $event.detail.value)"></ion-input>
+
+          <ion-button fill="clear" color="danger" size="small" (click)="eliminar(i)" title="Quitar">
+            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="eliminar(i)">
+            <ion-icon name="trash-outline"></ion-icon>
+            Quitar
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+
+  </div>
+
+  <!-- ===== Modal: selección de pendientes ===== -->
+  <ion-modal [isOpen]="showModal" (didDismiss)="showModal=false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Selecciona folios pendientes</ion-title>
+
+          <ion-buttons slot="end">
+            <ion-button fill="clear" (click)="toggleSelectAllPendientes()">
+              {{ isAllPendientesSelected ? 'Quitar todo' : 'Seleccionar todo' }}
+            </ion-button>
+          </ion-buttons>
+
+          <ion-buttons slot="end">
+            <ion-button (click)="showModal=false">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <ion-list *ngIf="pendientes.length; else vacio">
+          <ion-item *ngFor="let d of pendientes">
+            <ion-checkbox slot="start" [checked]="selFolios.has(d.FOLIO)"
+              (ionChange)="toggleSel(d.FOLIO)"></ion-checkbox>
+
+            <ion-label>
+              <div><b>Folio:</b> {{ d.FOLIO }}</div>
+              <div>
+                Pagado: ${{ d.PAGSIN | number:'1.2-2' }} •
+                Pendiente: ${{ d.NSALDO | number:'1.2-2' }}
+              </div>
+            </ion-label>
+
+            <ion-button slot="end" fill="clear" size="small"
+              (click)="$event.stopPropagation(); abrirInfoDesdePendientes(d.FOLIO)" title="Ver Info">
+              <ion-icon name="information-circle-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-item>
+        </ion-list>
+
+        <ion-infinite-scroll [disabled]="!hasMore" (ionInfinite)="cargaMas($event)">
+          <ion-infinite-scroll-content loadingSpinner="bubbles"
+            loadingText="Cargando más folios..."></ion-infinite-scroll-content>
+        </ion-infinite-scroll>
+
+        <ng-template #vacio>
+          <ion-note>No hay folios pendientes para este cliente.</ion-note>
+        </ng-template>
+      </ion-content>
+
+      <ion-footer>
+        <ion-toolbar>
+          <ion-buttons slot="end">
+            <ion-button (click)="agregarSeleccionados()" [disabled]="selFolios.size === 0">
+              Agregar seleccionados
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-footer>
+    </ng-template>
+  </ion-modal>
+
+  <!-- ===== Modal: firmas (REP + TIENDA) ===== -->
+  <ion-modal class="firma-modal" [isOpen]="showFirma" (didDismiss)="cerrarFirmas()"
+    (didPresent)="onFirmaModalDidPresent()" [backdropDismiss]="false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Firmas requeridas</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cerrarFirmas()">Cancelar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <div class="firma-box">
+          <div class="firma-label">Firma del repartidor</div>
+          <canvas #firmaRepCanvas class="firma-canvas" (touchstart)="blockTouch($event)"
+            (touchmove)="blockTouch($event)"></canvas>
+          <div class="firma-actions">
+            <ion-button size="small" fill="outline" (click)="limpiarFirma('rep')">Limpiar</ion-button>
+          </div>
+        </div>
+
+        <div class="firma-box">
+          <div class="firma-label">Firma de la optica</div>
+          <canvas #firmaTieCanvas class="firma-canvas" (touchstart)="blockTouch($event)"
+            (touchmove)="blockTouch($event)"></canvas>
+          <div class="firma-actions">
+            <ion-button size="small" fill="outline" (click)="limpiarFirma('tie')">Limpiar</ion-button>
+          </div>
+        </div>
+
+        <p class="hint">Firme con el dedo dentro del recuadro.</p>
+
+        <div class="ion-padding-top">
+          <ion-button expand="block" [disabled]="!firmasCompletas || guardandoFirmas"
+            (click)="guardarFirmasYRegistrar()">
+            {{ guardandoFirmas ? 'Guardando…' : 'Guardar firmas y registrar pago' }}
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Overlay loading firmas -->
+  <div class="overlay-loading" *ngIf="firmaLoading">
+    <div class="box">
+      <ion-spinner name="crescent"></ion-spinner>
+      <div class="txt">{{ firmaLoadingMsg }}</div>
+      <div class="sub">No presiones “atrás” ni cierres la app.</div>
+    </div>
+  </div>
+
+  <!-- ===== Barra total ===== -->
+  <ion-footer class="paybar-footer" *ngIf="docs.length">
+    <div class="bottom-bar">
+      <div class="total">
+        <span>Total a pagar</span>
+        <strong>${{ totpag | number:'1.2-2' }}</strong>
+      </div>
+
+      <div class="bulk-actions ion-margin-top">
+        <div class="bulk-row">
+          <ion-button color="medium" fill="outline" size="small" [disabled]="!docs.length || !hayCambios"
+            (click)="restaurarDocs()">
+            Restaurar
+          </ion-button>
+
+          <ion-button color="danger" fill="outline" size="small" [disabled]="!docs.length"
+            (click)="confirmarBorrarTodo()">
+            Borrar todo
+          </ion-button>
+
+          <ion-button color="medium" fill="outline" size="small" [disabled]="!docs.length" (click)="ponerTodoEnCero()">
+            Todo en $0
+          </ion-button>
+        </div>
+
+        <ion-item lines="none" class="fp-item">
+          <ion-label>
+            Forma de pago: <b>{{ esCheque ? 'Cheque' : 'Efectivo' }}</b>
+          </ion-label>
+          <ion-toggle slot="end" [checked]="esCheque" (ionChange)="onToggleCheque($event)">
+          </ion-toggle>
+        </ion-item>
+
+        <ion-item lines="none" class="fp-item">
+          <ion-label>¿Requiere factura?</ion-label>
+          <ion-toggle slot="end" [checked]="requiereFactura" (ionChange)="onReqFactChange($event)">
+          </ion-toggle>
+        </ion-item>
+
+
+        <ion-button expand="block" [disabled]="loading" [color]="puedeEntregarSinAbono ? 'success' : 'primary'"
+          (click)="puedeEntregarSinAbono ? confirmarEntregarSinAbono() : confirmarPago()">
+          {{ puedeEntregarSinAbono ? 'Entregar sin abono' : 'Registrar pago' }}
+        </ion-button>
+      </div>
+    </div>
+  </ion-footer>
+
+</ion-content>

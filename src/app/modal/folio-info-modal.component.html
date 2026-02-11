@@ -1,0 +1,149 @@
+<ion-header class="fi-header">
+  <ion-toolbar class="fi-toolbar">
+    <ion-title class="fi-title">Folio #{{ folio }}</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="fi-close" (click)="close()">Cerrar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fi-content">
+  <!-- Loading -->
+  <div class="fi-center" *ngIf="loading">
+    <ion-spinner></ion-spinner>
+    <div class="fi-muted">Cargando…</div>
+  </div>
+
+  <!-- Error -->
+  <div class="fi-error" *ngIf="!loading && error">
+    <div class="fi-error-title">Ups.</div>
+    <div class="fi-error-sub">{{ error }}</div>
+    <ion-button size="small" (click)="cargar()">Reintentar</ion-button>
+  </div>
+
+  <!-- Data -->
+  <ng-container *ngIf="!loading && data">
+    <div class="fi-top">
+      <div class="fi-img">
+        <img [src]="imgFolio" alt="Foto de la orden" />
+      </div>
+
+      <div class="fi-totals">
+        <ion-chip class="fi-chip">
+          <ion-icon name="cash-outline"></ion-icon>
+          <ion-label>Total: {{ money(data.total) }}</ion-label>
+        </ion-chip>
+
+        <ion-chip class="fi-chip" color="success">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <ion-label>Pagado: {{ money(data.pagado) }}</ion-label>
+        </ion-chip>
+
+        <ion-chip class="fi-chip" color="danger">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <ion-label>Pendiente: {{ money(data.pendiente) }}</ion-label>
+        </ion-chip>
+      </div>
+    </div>
+
+    <ion-list lines="none" class="fi-list">
+
+      <ion-item class="fi-item">
+        <ion-label>
+          <h2>Paciente</h2>
+          <p>{{ val(data.paciente) }}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item class="fi-item">
+        <ion-label>
+          <h2>Cliente</h2>
+          <p>{{ val(data.cliente) }}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item class="fi-item">
+        <ion-label>
+          <h2>Orden</h2>
+          <p>Fecha: <b>{{ fmtFecha(data.fecha) }}</b></p>
+          <p>Hora: <b>{{ val(data.hora) }}</b></p>
+          <p>Caja: <b>{{ val(data.caja) }}</b></p>
+          <p>Atendido por: <b>{{ val(data.atendidoPor) }}</b></p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item class="fi-item">
+        <ion-label>
+          <h2>Armazón</h2>
+          <p>Material: <b>{{ val(data.armazon?.material) }}</b></p>
+          <p>Medida: <b>{{ val(data.armazon?.medida) }}</b></p>
+          <p>
+            A: <b>{{ val(data.armazon?.a) }}</b> |
+            B: <b>{{ val(data.armazon?.b) }}</b>
+          </p>
+          <p>
+            ED: <b>{{ val(data.armazon?.ed) }}</b> |
+            DBL: <b>{{ val(data.armazon?.dbl) }}</b>
+          </p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item class="fi-item">
+        <ion-label>
+          <h2>Graduación</h2>
+
+          <div class="fi-grid">
+            <div class="fi-col">
+              <div class="fi-sub">OD</div>
+              <div class="fi-line">OK: <b>{{ val(data.graduacion?.derecho?.ok) }}</b></div>
+              <div class="fi-line">ESF: <b>{{ val(data.graduacion?.derecho?.esf) }}</b></div>
+              <div class="fi-line">CIL: <b>{{ val(data.graduacion?.derecho?.cil) }}</b></div>
+              <div class="fi-line">EJE: <b>{{ val(data.graduacion?.derecho?.eje) }}</b></div>
+              <div class="fi-line">ADI: <b>{{ val(data.graduacion?.derecho?.adi) }}</b></div>
+              <div class="fi-line">PRI: <b>{{ val(data.graduacion?.derecho?.pri) }}</b></div>
+            </div>
+
+            <div class="fi-col">
+              <div class="fi-sub">OI</div>
+              <div class="fi-line">OK: <b>{{ val(data.graduacion?.izquierdo?.ok) }}</b></div>
+              <div class="fi-line">ESF: <b>{{ val(data.graduacion?.izquierdo?.esf) }}</b></div>
+              <div class="fi-line">CIL: <b>{{ val(data.graduacion?.izquierdo?.cil) }}</b></div>
+              <div class="fi-line">EJE: <b>{{ val(data.graduacion?.izquierdo?.eje) }}</b></div>
+              <div class="fi-line">ADI: <b>{{ val(data.graduacion?.izquierdo?.adi) }}</b></div>
+              <div class="fi-line">PRI: <b>{{ val(data.graduacion?.izquierdo?.pri) }}</b></div>
+            </div>
+          </div>
+
+          <div class="fi-dip">
+            DIP: <b>{{ val(data.graduacion?.derecho?.dip1) }}</b> / <b>{{ val(data.graduacion?.derecho?.dip2) }}</b>
+          </div>
+        </ion-label>
+      </ion-item>
+
+      <ion-item class="fi-item">
+        <ion-label>
+          <h2>Lentes / Materiales</h2>
+
+          <div *ngIf="lm.length === 0" class="fi-muted">-</div>
+
+          <div *ngFor="let it of lm; let i = index" class="fi-lm">
+            <div class="fi-lm-title">
+              <b>{{ i + 1 }}.</b> (x{{ it.cantidad ?? 1 }}) {{ val(it.descripcion) }}
+            </div>
+            <div class="fi-lm-sub" *ngIf="it.ojo">Ojo/Base: <b>{{ it.ojo }}</b></div>
+            <div class="fi-lm-sub" *ngIf="it.servicio">Servicio: <b>{{ it.servicio }}</b></div>
+          </div>
+        </ion-label>
+      </ion-item>
+
+      <ion-item class="fi-item">
+        <ion-label>
+          <h2>Observaciones</h2>
+          <p class="fi-obs">{{ val(data.observaciones) }}</p>
+        </ion-label>
+      </ion-item>
+
+    </ion-list>
+  </ng-container>
+</ion-content>

@@ -35,3 +35,164 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+:root {
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .08);
+  /* Base brand */
+  --brand-dark: #0f1c3f;
+  --brand-primary: #2e4a9e;
+  /* azul corporativo */
+  --brand-accent: #5e8bff;
+  /* azul claro brillante */
+  --brand-light: #e9f0ff;
+  /* fondo claro */
+  --brand-muted: #8aa0c7;
+
+  /* Derivados */
+  --ion-color-primary: var(--brand-primary);
+  --ion-color-primary-rgb: 46, 74, 158;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #284186;
+  --ion-color-primary-tint: #4861ad;
+
+  --ion-background-color: #f6f8ff;
+}
+
+/* Reset suave */
+* {
+  box-sizing: border-box;
+}
+
+/* Contenedores */
+.page-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Tarjetas simples */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+
+/* Espaciados rápidos */
+.sp-8 {
+  margin-top: 8px;
+}
+
+.sp-12 {
+  margin-top: 12px;
+}
+
+.sp-16 {
+  margin-top: 16px;
+}
+
+.sp-24 {
+  margin-top: 24px;
+}
+
+/* Inputs Ionic un poco más altos */
+ion-item {
+  --border-radius: 10px;
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  margin: 8px 0;
+}
+
+/* Botones principales redondeados y con sombra */
+ion-button {
+  --border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* Tipografía más clara */
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+
+p,
+ion-label {
+  color: #334155;
+}
+
+/* Lista compacta */
+ion-list {
+  background: transparent;
+}
+
+.center {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Forzar color de texto de inputs y placeholders */
+ion-input,
+ion-textarea,
+input,
+textarea {
+  --color: #111 !important;
+  color: #111 !important;
+}
+
+ion-popover.wide-select-popover::part(content) {
+  width: min(92vw, 520px);
+  max-width: 92vw;
+}
+
+:root { color-scheme: only light; }
+html, body { background: #fff; }
+
+
+:root {
+  --ion-background-color: #ffffff;
+  --ion-text-color: #000000;
+  color-scheme: light;
+}

@@ -1,0 +1,145 @@
+<ion-header>
+  <ion-toolbar class="header-logo">
+
+    <ion-buttons slot="start">
+      <ion-button class="icon-btn" fill="clear" (click)="goBack()" title="Volver">
+        <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title class="title">
+      <div class="title-row">
+        <img src="assets/login/logo-full.png" alt="Teknolens" class="brand" />
+        <span class="title-text">PAGOS</span>
+      </div>
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button size="small" fill="outline" class="btn-outline" (click)="abrirCorte()" [disabled]="loading">
+        <ion-icon name="cash-outline" slot="start"></ion-icon>
+        Corte
+      </ion-button>
+    </ion-buttons>
+
+    <ion-buttons slot="end">
+      <ion-button size="small" fill="outline" class="btn-outline" (click)="load()" [disabled]="loading">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        {{ loading ? 'Actualizando…' : 'Refrescar' }}
+      </ion-button>
+    </ion-buttons>
+
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-bg" [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="container ion-padding">
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Resumen</h2>
+      </div>
+
+      <div class="panel-grid">
+        <div class="calendar-card">
+          <div class="calendar-label">Ver pagos de</div>
+          <div class="calendar-wrap">
+            <ion-datetime class="calendar" presentation="date" [value]="fecha"
+              (ionChange)="onFechaChange($event.detail.value)">
+            </ion-datetime>
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="metric">
+            <div class="m-top">
+              <ion-icon name="list-outline"></ion-icon>
+              <span class="label">Registros</span>
+            </div>
+            <strong>{{ pagos.length }}</strong>
+          </div>
+
+          <div class="metric">
+            <div class="m-top">
+              <ion-icon name="receipt-outline"></ion-icon>
+              <span class="label">Total</span>
+            </div>
+            <strong>${{ totalDia | number:'1.2-2' }}</strong>
+          </div>
+
+          <div class="metric efectivo">
+            <div class="m-top">
+              <ion-icon name="cash-outline"></ion-icon>
+              <span class="label">Total efectivo</span>
+            </div>
+            <strong>${{ resumen.totalEfectivo | number:'1.2-2' }}</strong>
+          </div>
+
+          <div class="metric cheque">
+            <div class="m-top">
+              <ion-icon name="card-outline"></ion-icon>
+              <span class="label">Total cheque</span>
+            </div>
+            <strong>${{ resumen.totalCheque | number:'1.2-2' }}</strong>
+          </div>
+
+          <div class="metric subtle" *ngIf="fecha">
+            <div class="m-top">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span class="label">Fecha</span>
+            </div>
+            <strong>{{ fecha | date:'dd/MM/yyyy' }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de pagos -->
+    <ion-list *ngIf="pagos.length; else emptyState" class="pay-list">
+      <ion-item class="pay-item" lines="none" *ngFor="let p of pagos; trackBy: trackByPago">
+        <div class="pay-card">
+          <div class="info">
+            <div class="line1">
+              <b>#{{ p.NUMPAG }}</b>
+              <span class="amount">${{ p.TOTAL | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="line2">{{ p.FECHA | date:'dd/MM/yyyy' }} • {{ p.HORA }}</div>
+            <div class="line3">Cliente: {{ p.RAZON || '—' }}</div>
+
+            <div *ngIf="p.OPERADOR_NOMBRE" class="recibido-por">
+              Recibido por: <strong>{{ p.OPERADOR_NOMBRE }}</strong>
+            </div>
+
+            <div *ngIf="p.ENTREGAS" class="numords">
+              Entrega: <strong>{{ firstEntrega(p.ENTREGAS) }}</strong>
+            </div>
+          </div>
+
+          <div class="actions">
+            <ion-button expand="block" size="small" color="success" (click)="enviarPorCorreo(p.NUMPAG)">
+              ENVIAR
+            </ion-button>
+
+            <ion-button expand="block" size="small" (click)="verPDF(p.NUMPAG)">
+              PDF
+            </ion-button>
+
+            <ion-button *ngIf="p.ESTATUS2 !== '2' && p.TOTAL > 0" expand="block" size="small" color="danger"
+              (click)="confirmarEliminar(p.NUMPAG)">
+              ELIMINAR
+            </ion-button>
+          </div>
+        </div>
+      </ion-item>
+    </ion-list>
+
+    <ng-template #emptyState>
+      <div class="empty">No hay pagos registrados en esta fecha.</div>
+    </ng-template>
+
+  </div>
+</ion-content>

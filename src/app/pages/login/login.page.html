@@ -1,0 +1,50 @@
+<ion-content class="login-bg" [fullscreen]="true">
+  <div class="container">
+
+    <div class="top-logo">
+      <img src="assets/login/logo-full.png" alt="Teknolens" />
+    </div>
+
+    <div class="brand">
+      <div class="brand-title">Repartidores</div>
+      <div class="brand-sub">Plataforma de logística y entrega especializada</div>
+    </div>
+
+    <div class="card">
+
+      <ion-item lines="none" class="field">
+        <ion-icon class="field-ico" name="person-outline"></ion-icon>
+        <ion-input name="usuario" [(ngModel)]="usuario" autocomplete="username" placeholder="Usuario:"
+          (keyup.enter)="login()">
+        </ion-input>
+      </ion-item>
+
+      <ion-item lines="none" class="field">
+        <ion-icon class="field-ico" name="lock-closed-outline"></ion-icon>
+        <ion-input name="password" [type]="showPwd ? 'text' : 'password'" [(ngModel)]="password"
+          autocomplete="current-password" placeholder="Contraseña:" (keyup.enter)="login()">
+        </ion-input>
+
+        <ion-button fill="clear" size="small" slot="end" (click)="showPwd = !showPwd" class="icon-btn"
+          [disabled]="loading">
+          <ion-icon [name]="showPwd ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </ion-button>
+      </ion-item>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <div class="button-enviar">
+        <ion-button expand="block" class="cta" (click)="login()" [disabled]="loading || !usuario || !password">
+          <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+          <span *ngIf="!loading">ENTRAR</span>
+        </ion-button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p class="footnote">© {{ year }} Teknolens Digital</p>
+      <div class="version">v{{ appVersion }}</div>
+    </div>
+
+  </div>
+</ion-content>
